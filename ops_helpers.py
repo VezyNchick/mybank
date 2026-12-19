@@ -25,7 +25,7 @@ def clear_recent_ops_helper(data, render_cb):
 
     data["custom_history"] = kept
     if removed_spent > 0:
-        data["spent_month"] = max(4118, round(data.get("spent_month", 4118) - removed_spent, 2))
+        data["spent_month"] = max(0, round(data.get("spent_month", 0) - removed_spent, 2))
     save_data(data)
     render_cb()
 

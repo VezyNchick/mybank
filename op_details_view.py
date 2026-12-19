@@ -3,19 +3,7 @@ import flet as ft
 from amount_view import fmt_money
 from kvitanciya_view import build_kvitanciya_view
 
-CONTACTS_PHONES = {
-    "Мама": "+7 908 669-04-51",
-    "Баба Галя": "+7 950 108-23-60",
-    "Лмпьиир": "+7 950 108-23-60",
-    "Амалия": "+7 908 667-21-76",
-    "Максим": "+7 958 851-08-09",
-    "Мариана": "+7 983 468-80-39",
-    "Марианна Б.": "+7 983 468-80-39",
-    "Александр Комп": "+7 999 641-84-95",
-    "Виктория М.": "+7 914 882-19-40",
-    "Мадина М.": "+7 950 091-44-12",
-    "Людмила Р.": "+7 908 645-77-31",
-}
+CONTACTS_PHONES = {}
 
 def _format_op_date(ts, fallback_date: str) -> str:
     if ts:
@@ -61,7 +49,7 @@ def _action_tile(icon_data, label: str, on_click, fixed_width=None):
     )
 
 def _build_requisites_card(data, raw_title: str, clean_name: str, is_plus: bool):
-    own_phone = data.get("phone", "+7 914 904-37-03")
+    own_phone = data.get("phone", "+7 900 000-00-00")
     if is_plus and raw_title != "Пополнение":
         field_label = "Отправитель"
         field_value = clean_name

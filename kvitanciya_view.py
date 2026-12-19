@@ -10,7 +10,7 @@ def _get_sender_name(data) -> str:
     parts = fio.split()
     if len(parts) >= 2:
         return f"{parts[1]} {parts[0]}"
-    return f"{data.get('name', 'Роман')} Росляков"
+    return f"{data.get('name', 'Пользователь')} Иванов"
 
 def _get_recipient_info(data, label: str, is_topup: bool):
     raw = label.replace("Перевод: ", "").replace("Перевод себе: ", "")
@@ -23,7 +23,7 @@ def _get_recipient_info(data, label: str, is_topup: bool):
     if "Озон" in raw or "Вайлдберриз" in raw:
         return "Аноним", phone, f"Внешний перевод по номеру телефона {clean_ph}"
     if "Альфа" in raw or raw == "Себе":
-        return f"{data.get('name', 'Роман')} Р.", phone, f"Перевод по номеру телефона {clean_ph}"
+        return f"{data.get('name', 'Пользователь')} Р.", phone, f"Перевод по номеру телефона {clean_ph}"
     return raw, phone, f"Перевод по номеру телефона {clean_ph}"
 
 def _kv_row(left_txt: str, right_txt: str):

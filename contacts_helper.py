@@ -2,14 +2,7 @@ import flet as ft
 from storage import save_data
 
 DEFAULT_CONTACTS = [
-    ("Себе", "+7 914 904-37-03", "С"),
-    ("Мама", "+7 908 669-04-51", "М"),
-    ("Баба Галя", "+7 950 108-23-60", "БГ"),
-    ("Лмпьиир", "+7 950 108-23-60", "Л"),
-    ("Амалия", "+7 908 667-21-76", "А"),
-    ("Максим", "+7 958 851-08-09", "М"),
-    ("Мариана", "+7 983 468-80-39", "М"),
-    ("Александр Комп", "+7 999 641-84-95", "А"),
+    ("Себе", "+7 900 000-00-00", "С"),
 ]
 
 def get_all_contacts(data: dict) -> list:
@@ -27,17 +20,11 @@ def get_all_contacts(data: dict) -> list:
 def get_phone_by_name(data: dict, name: str) -> str:
     clean = name.replace("Перевод: ", "").replace("Перевод себе: ", "").strip()
     if clean == "Себе" or name.startswith("Перевод себе:"):
-        return data.get("phone", "+7 914 904-37-03")
+        return data.get("phone", "+7 900 000-00-00")
     for nm, ph, _ in get_all_contacts(data):
         if nm.lower() == clean.lower():
             return ph
-    extra_map = {
-        "Марианна Б.": "+7 983 468-80-39",
-        "Виктория М.": "+7 914 882-19-40",
-        "Мадина М.": "+7 950 091-44-12",
-        "Людмила Р.": "+7 908 645-77-31",
-    }
-    return extra_map.get(clean, data.get("phone", "+7 914 904-37-03"))
+    return data.get("phone", "+7 900 000-00-00")
 
 def open_add_contact_dialog(page: ft.Page, data: dict, on_added, notify):
     name_tf = ft.TextField(label="Имя и Фамилия", hint_text="Например: Иван Петров", autofocus=True)

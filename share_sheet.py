@@ -1,4 +1,5 @@
 import flet as ft
+from storage import load_data
 
 def _share_item(avatar_widget, badge_text: str, badge_bg: str, label: str, on_pick):
     return ft.Container(
@@ -54,21 +55,37 @@ def open_share_sheet(page: ft.Page, title_text: str, subtitle_text: str, is_pdf:
         ], spacing=12),
     )
 
-    contacts_row = ft.Row([
-        _share_item(ft.CircleAvatar(radius=25, bgcolor="#78716C", content=ft.Text("М", size=18, weight=ft.FontWeight.BOLD)), "O", "#111827", "Мама", finish_share),
+    data = load_data()
+    custom_contacts = data.get("custom_contacts", [])
+    colors = ["#78716C", "#92400E", "#0284C7", "#16A34A", "#9333EA"]
+
+    share_targets = []
+    for idx, c in enumerate(custom_contacts):
+        nm = c.get("name", "Контакт").strip()
+        short_nm = nm.split()[0] if len(nm) > 10 else nm
+        initial = nm[:1].upper() if nm else "К"
+        bg_c = colors[idx % len(colors)]
+        share_targets.append(
+            _share_item(
+                ft.CircleAvatar(radius=25, bgcolor=bg_c, content=ft.Text(initial, size=18, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE)),
+                "✈", "#0284C7", short_nm, finish_share,
+            )
+        )
+
+    share_targets.extend([
+        _share_item(ft.CircleAvatar(radius=25, bgcolor="#2563EB", content=ft.Icon(ft.Icons.BOOKMARK, color=ft.Colors.WHITE, size=24)), "✈", "#0284C7", "Избранное", finish_share),
         _share_item(ft.CircleAvatar(radius=25, bgcolor="#3B82F6", content=ft.Icon(ft.Icons.ADD_CIRCLE_OUTLINE, color=ft.Colors.WHITE, size=26)), "O", "#111827", "Поделиться\nв истор...", finish_share),
-        _share_item(ft.CircleAvatar(radius=25, bgcolor="#F472B6", content=ft.Text("1У", size=16, weight=ft.FontWeight.BOLD)), "O", "#111827", "11А •\nУченики •...", finish_share),
-        _share_item(ft.CircleAvatar(radius=25, bgcolor="#92400E", content=ft.Text("В", size=18, weight=ft.FontWeight.BOLD)), "✈", "#0284C7", "викуша", finish_share),
         _share_item(ft.CircleAvatar(radius=25, bgcolor="#E5E7EB", content=ft.Icon(ft.Icons.EDIT, color="#2563EB", size=22)), "VK", "#2563EB", "Новый\nпост", finish_share),
-    ], scroll=ft.ScrollMode.AUTO, spacing=6)
+    ])
+
+    contacts_row = ft.Row(share_targets, scroll=ft.ScrollMode.AUTO, spacing=8)
 
     apps_row = ft.Row([
         _app_item(ft.Container(width=52, height=52, border_radius=26, bgcolor="#2563EB", alignment=ft.alignment.center, content=ft.Icon(ft.Icons.NEAR_ME, color=ft.Colors.WHITE, size=26)), "Быстрая\nотправка", finish_share),
         _app_item(ft.Container(width=52, height=52, border_radius=26, bgcolor="#F3F4F6", alignment=ft.alignment.center, content=ft.Container(width=26, height=26, bgcolor="#111827", border_radius=6, alignment=ft.alignment.center, content=ft.Text("T", color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD, size=14))), "Т-Банк\nОтправит...", finish_share),
         _app_item(ft.Container(width=52, height=52, border_radius=26, bgcolor="#111827", alignment=ft.alignment.center, content=ft.Icon(ft.Icons.RADIO_BUTTON_UNCHECKED, color=ft.Colors.WHITE, size=28)), "MAX", finish_share),
         _app_item(ft.Container(width=52, height=52, border_radius=26, bgcolor="#2563EB", alignment=ft.alignment.center, content=ft.Icon(ft.Icons.CHAT_BUBBLE, color=ft.Colors.WHITE, size=24)), "Сообщени\nя", finish_share),
-        _app_item(ft.Container(width=52, height=52, border_radius=26, bgcolor="#EA580C", alignment=ft.alignment.center, content=ft.Text("Wear", color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD, size=13)), "Watch\nManager", finish_share),
-    ], scroll=ft.ScrollMode.AUTO, spacing=6)
+    ], scroll=ft.ScrollMode.AUTO, spacing=10)
 
     bs = ft.BottomSheet(
         bgcolor="#1C1C1E",

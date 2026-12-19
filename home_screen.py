@@ -117,7 +117,8 @@ def build_home_view(data, on_profile, on_card, on_search, on_referral, on_action
         circle_action(ft.Icons.SWAP_HORIZ, "Между счетами", "Между счетами"),
     ], scroll=ft.ScrollMode.AUTO, spacing=14)
 
-    spent_str = f"{int(round(data.get('spent_month', 4154))):,} ₽".replace(",", " ")
+    spent_sum = sum(float(x.get('val', 0)) for x in data.get('custom_history', []) if not x.get('is_plus'))
+    spent_str = f"{int(round(spent_sum)):,} ₽".replace(',', ' ')
 
     def mini_bar(height_val: int, color_hex: str, icon_data):
         return ft.Container(

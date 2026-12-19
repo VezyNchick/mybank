@@ -24,37 +24,44 @@ def build_ops_view(data, on_back, notify):
     def on_clear(e):
         clear_recent_ops_helper(data, lambda: (render_content(), body_col.update()))
 
-    def row(letter, bg, title, sub, amount, is_plus=False, note=None, ts=None, date_label="Сегодня, 13:13", custom_avatar=None):
+    def row(letter, bg, title, sub, amount, is_plus=False, note=None, ts=None, date_label="Сегодня", custom_avatar=None):
         return make_op_row(data, lambda: root_holder[0], notify, letter, bg, title, sub, amount, is_plus, note, ts, date_label, custom_avatar)
 
     def build_history():
         rows = []
-        for h in data.get("custom_history", []):
-            rows.append(row("Р", ft.Colors.AMBER_400, h["title"], "Переводы", h["amount"], h["is_plus"], ts=h.get("ts")))
-
-        rows.extend([
-            ft.Row([ft.Text("Сегодня", size=18, weight=ft.FontWeight.BOLD), ft.Text("-500 ₽", size=14, color=ft.Colors.GREY_400)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-            row("Р", ft.Colors.AMBER_400, "Снятие в банкомате", "Наличные", "-500 ₽", False, date_label="Сегодня, 11:20"),
-            ft.Row([ft.Text("Вчера", size=18, weight=ft.FontWeight.BOLD), ft.Text("+36 ₽", size=14, color=ft.Colors.GREY_400)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-            row("А", "#DC2626", "Марианна Б.", "Переводы", "+36 ₽", True, "Перевод денежных средств", date_label="17 декабря, 19:45"),
-            ft.Row([ft.Text("15 декабря", size=18, weight=ft.FontWeight.BOLD), ft.Text("+100 ₽", size=14, color=ft.Colors.GREY_400)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-            row("Р", ft.Colors.AMBER_400, "Виктория М.", "Переводы", "+100 ₽", True, date_label="15 декабря, 14:10"),
-            ft.Row([ft.Text("10 декабря", size=18, weight=ft.FontWeight.BOLD), ft.Text("+100,02 ₽", size=14, color=ft.Colors.GREY_400)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-            row("С", "#16A34A", "Мадина М.", "Переводы", "+100,02 ₽", True, date_label="10 декабря, 16:32"),
-            ft.Row([ft.Text("9 декабря", size=18, weight=ft.FontWeight.BOLD), ft.Text("-2 300 ₽", size=14, color=ft.Colors.GREY_400)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-            row("Р", ft.Colors.AMBER_400, "Людмила Р.", "Переводы", "-300 ₽", False, date_label="9 декабря, 12:05"),
-        ])
+        hist = data.get("custom_history", [])
+        if hist:
+            rows.append(ft.Text("Недавние операции", size=18, weight=ft.FontWeight.BOLD))
+            for h in hist:
+                rows.append(row("Р", ft.Colors.AMBER_400, h["title"], "Переводы", h["amount"], h["is_plus"], ts=h.get("ts")))
+        else:
+            rows.append(
+                ft.Container(
+                    padding=ft.padding.symmetric(vertical=40),
+                    alignment=ft.alignment.center,
+                    content=ft.Column([
+                        ft.Icon(ft.Icons.RECEIPT_LONG_OUTLINED, size=44, color=ft.Colors.GREY_600),
+                        ft.Text("Операций пока нет", size=16, weight=ft.FontWeight.W_500, color=ft.Colors.GREY_400),
+                        ft.Text("Совершите перевод или пополнение,\nчтобы они появились здесь", size=12, color=ft.Colors.GREY_500, text_align=ft.TextAlign.CENTER),
+                    ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6),
+                )
+            )
         return rows
 
     def render_content():
         body_col.controls.clear()
-        spent_val = f"{int(round(data.get('spent_month', 4154))):,} ₽".replace(",", " ")
+        hist = data.get("custom_history", [])
+        spent_num = sum(h.get("val", 0) for h in hist if not h.get("is_plus"))
+        income_num = sum(h.get("val", 0) for h in hist if h.get("is_plus"))
+
+        spent_val = f"{int(round(spent_num)):,} ₽".replace(",", " ")
+        income_val = f"{int(round(income_num)):,} ₽".replace(",", " ")
 
         if state["mode"] == "all":
             summary = ft.Row([
                 ft.Column([
                     ft.Container(bgcolor="#1E1E1E", padding=14, border_radius=16, width=170, ink=True, on_click=lambda e: set_mode("spent"), content=ft.Column([ft.Text(spent_val, size=17, weight=ft.FontWeight.BOLD), ft.Text("Траты", size=12, color=ft.Colors.GREY_400)], spacing=2)),
-                    ft.Container(bgcolor="#1E1E1E", padding=14, border_radius=16, width=170, ink=True, on_click=lambda e: set_mode("income"), content=ft.Column([ft.Text("6 286 ₽", size=17, weight=ft.FontWeight.BOLD), ft.Text("Доходы", size=12, color=ft.Colors.GREY_400)], spacing=2)),
+                    ft.Container(bgcolor="#1E1E1E", padding=14, border_radius=16, width=170, ink=True, on_click=lambda e: set_mode("income"), content=ft.Column([ft.Text(income_val, size=17, weight=ft.FontWeight.BOLD), ft.Text("Доходы", size=12, color=ft.Colors.GREY_400)], spacing=2)),
                 ], spacing=10),
                 ft.Container(bgcolor="#1E1E1E", padding=14, border_radius=16, expand=True, height=138, ink=True, on_click=lambda e: notify("Аналитика финансов"), content=ft.Column([ft.Text("Аналитика\nфинансов", size=15, weight=ft.FontWeight.BOLD), ft.Text("Подвели итоги года", size=11, color=ft.Colors.GREY_400), ft.Container(expand=True), ft.Row([ft.Icon(ft.Icons.PARK, color=ft.Colors.GREEN_400, size=32)], alignment=ft.MainAxisAlignment.END)], spacing=2)),
             ], spacing=10)

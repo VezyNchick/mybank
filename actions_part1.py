@@ -1,37 +1,6 @@
 import flet as ft
 from contacts_helper import get_all_contacts, open_add_contact_dialog
-
-def build_topup_sheet(page, data, on_amount_submit, notify):
-    def bank_row(letter, bg, title, sub):
-        return ft.Container(
-            ink=True, padding=ft.padding.symmetric(vertical=6),
-            on_click=lambda e: (setattr(sheet, "open", False), on_amount_submit("Пополнить")),
-            content=ft.Row([
-                ft.CircleAvatar(content=ft.Text(letter, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE), radius=20, bgcolor=bg),
-                ft.Column([ft.Text(title, size=15, weight=ft.FontWeight.W_500), ft.Text(sub, size=12, color=ft.Colors.GREY_400)], spacing=1),
-            ], spacing=12),
-        )
-
-    sheet = ft.BottomSheet(
-        bgcolor="#1E1E1E",
-        content=ft.Container(
-            padding=20,
-            content=ft.Column([
-                ft.Row([ft.Text("Откуда пополнить", size=20, weight=ft.FontWeight.BOLD), ft.Text("Выбрать банк", size=13, color=ft.Colors.BLUE_300)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-                bank_row("А", "#DC2626", "Альфа-Банк", f"{data['name']} Р."),
-                bank_row("🎁", "#1E3A8A", "0 ₽", "Сбор на подарок"),
-                ft.Row([
-                    ft.Container(bgcolor="#262628", padding=14, border_radius=16, expand=True, height=90, ink=True, on_click=lambda e: (setattr(sheet, "open", False), on_amount_submit("Пополнить")),
-                                 content=ft.Column([ft.Text("Наличными", size=14, weight=ft.FontWeight.W_500), ft.Container(expand=True), ft.Icon(ft.Icons.PAYMENTS, color=ft.Colors.AMBER_400)])),
-                    ft.Container(bgcolor="#262628", padding=14, border_radius=16, expand=True, height=90, ink=True, on_click=lambda e: notify("Создать сбор денег"),
-                                 content=ft.Column([ft.Text("Создать сбор\nденег", size=14, weight=ft.FontWeight.W_500), ft.Container(expand=True), ft.Icon(ft.Icons.GROUP_ADD, color=ft.Colors.BLUE_300)])),
-                ], spacing=10),
-            ], tight=True, spacing=14),
-        ),
-    )
-    page.overlay.append(sheet)
-    sheet.open = True
-    page.update()
+from topup_sheet import build_topup_sheet
 
 def build_scanner_view(data, on_back, notify):
     return ft.Column([
@@ -129,4 +98,3 @@ def build_nfc_view(data, on_back, notify):
             content=ft.Row([ft.Text("Карты лояльности", size=15, weight=ft.FontWeight.W_500), ft.Icon(ft.Icons.STYLE, color=ft.Colors.BLUE_400)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
         ),
     ], expand=True, spacing=0)
-

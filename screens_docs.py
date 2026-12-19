@@ -38,8 +38,8 @@ def build_profile_view(data, on_home, on_open_doc, on_open_settings, on_open_cer
 
     def open_edit_name(e):
         pg = e.page
-        name_tf = ft.TextField(label="Имя", value=data.get("name", "Роман"), autofocus=True)
-        phone_tf = ft.TextField(label="Телефон", value=data.get("phone", "+7 914 904-37-03"))
+        name_tf = ft.TextField(label="Имя", value=data.get("name", "Пользователь"), autofocus=True)
+        phone_tf = ft.TextField(label="Телефон", value=data.get("phone", "+7 900 000-00-00"))
 
         def save_name(ev):
             new_name = name_tf.value.strip()
