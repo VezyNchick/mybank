@@ -17,13 +17,16 @@ jobs:
       - name: Package IPA
         run: |
           mkdir -p out_ipa
-          if ls build/ipa/*.ipa 1> /dev/null 2>&1; then
-            cp build/ipa/*.ipa out_ipa/TBank.ipa
-          elif [ -d "build/flutter/build/ios/iphoneos/Runner.app" ]; then
+          IPA_FILE=$(find build -name "*.ipa" | head -n 1)
+          APP_DIR=$(find build -name "Runner.app" -type d | head -n 1)
+          if [ -n "$IPA_FILE" ]; then
+            cp "$IPA_FILE" out_ipa/TBank.ipa
+          elif [ -n "$APP_DIR" ]; then
             mkdir -p Payload
-            cp -r build/flutter/build/ios/iphoneos/Runner.app Payload/
+            cp -r "$APP_DIR" Payload/
             zip -r out_ipa/TBank.ipa Payload
           else
+            ls -laR build
             exit 1
           fi
       - name: Upload IPA
