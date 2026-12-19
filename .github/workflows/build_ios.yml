@@ -1,0 +1,21 @@
+﻿name: Build iOS IPA
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Flet
+        run: pip install -r requirements.txt
+      - name: Build IPA
+        run: flet build ipa --project "TBank" --product "Т-Банк" --org "com.mybank.app" --no-codesign
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TBank-iOS-IPA
+          path: build/ipa/*.ipa
