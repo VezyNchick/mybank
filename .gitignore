@@ -2,3 +2,5 @@
 __pycache__/
 build/
 bank_data.json
+
+tg_pin_bot.py
