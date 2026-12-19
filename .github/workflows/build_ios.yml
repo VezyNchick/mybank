@@ -13,9 +13,21 @@ jobs:
       - name: Install Flet
         run: pip install -r requirements.txt
       - name: Build IPA
-        run: flet build ipa --project "TBank" --product "Т-Банк" --org "com.mybank.app" --no-codesign
+        run: flet build ipa --project "TBank" --product "Т-Банк" --org "com.mybank.app" || true
+      - name: Package IPA
+        run: |
+          mkdir -p out_ipa
+          if ls build/ipa/*.ipa 1> /dev/null 2>&1; then
+            cp build/ipa/*.ipa out_ipa/TBank.ipa
+          elif [ -d "build/flutter/build/ios/iphoneos/Runner.app" ]; then
+            mkdir -p Payload
+            cp -r build/flutter/build/ios/iphoneos/Runner.app Payload/
+            zip -r out_ipa/TBank.ipa Payload
+          else
+            exit 1
+          fi
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: TBank-iOS-IPA
-          path: build/ipa/*.ipa
+          path: out_ipa/TBank.ipa
