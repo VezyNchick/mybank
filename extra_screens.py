@@ -1,7 +1,6 @@
 import time
 import flet as ft
 from avatar_helper import build_user_avatar
-from pin_guard import get_or_create_device_id, format_device_id, verify_pin_for_device
 
 def build_pin_screen(data, on_success):
     dev_id = get_or_create_device_id(data)
