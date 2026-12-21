@@ -17,14 +17,16 @@ jobs:
           python-version: '3.12'
       - name: Install exact Flet 0.28.3
         run: pip install "flet==0.28.3" "flet-cli==0.28.3" "flet-web==0.28.3"
-      - name: Build Web with compatible web package
+      - name: Build Web with Flet 0.28.3 and compatible web 1.1.0
         run: |
-          mkdir -p /tmp/pub_override
-          flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url / || true
-          sed -i 's/"languageVersion": "3.13"/"languageVersion": "3.7"/g' build/flutter/.dart_tool/package_config.json || true
-          find ~/.pub-cache -path "*/web-1.1.*" -name "*.dart" -exec sed -i 's/@dart=3.13/@dart=3.7/g' {} + || true
-          cd build/flutter && ~/flutter/*/bin/flutter build web --release --base-href /
-          cp -r build/web/* ../web/
+          flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" || true
+          echo -e "\ndependency_overrides:\n  web: 1.1.0\n" >> build/flutter/pubspec.yaml
+          cd build/flutter
+          ~/flutter/*/bin/flutter pub get
+          ~/flutter/*/bin/flutter build web --release
+          cd ../..
+          mkdir -p build/web
+          cp -r build/flutter/build/web/* build/web/
       - name: Upload Web Artifact
         uses: actions/upload-artifact@v4
         with:
