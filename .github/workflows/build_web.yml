@@ -18,15 +18,9 @@ jobs:
       - name: Install latest Flet
         run: pip install --upgrade flet
       - name: Build Web
-        run: echo "y" | flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url /
+        run: echo "y" | flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url / -vv
       - name: Upload Web Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TBank-Web-PWA
           path: build/web
-      - name: Deploy to GitHub Pages
-        continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build/web
