@@ -12,14 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install Flet
         run: pip install -r requirements.txt
+      - name: Pre-populate and patch web package for Dart 3.7
+        run: |
+          flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url /mybank/ || true
+          find ~/.pub-cache -path "*/web-1.1.*/lib/*.dart" -exec sed -i 's|// @dart=3.13|// @dart=3.7|g' {} +
+          find ~/.pub-cache -path "*/web-1.1.*/lib/src/*.dart" -exec sed -i 's|// @dart=3.13|// @dart=3.7|g' {} +
+          find ~/.pub-cache -path "*/web-1.1.*/lib/src/dom/*.dart" -exec sed -i 's|// @dart=3.13|// @dart=3.7|g' {} +
       - name: Build Web
         run: flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url /mybank/
       - name: Deploy to GitHub Pages
