@@ -1,6 +1,6 @@
 import time
 import flet as ft
-from storage import load_data, save_data
+from storage import load_data, save_data, bind_page
 from screens_docs import build_doc_screen, build_profile_view
 from home_screen import build_home_view
 from card_screen import build_card_screen
@@ -26,6 +26,7 @@ def main(page: ft.Page):
     page.window.width = 390
     page.window.height = 844
     page.padding = 0
+    bind_page(page)
     data = load_data()
     current_tab = 0
 
