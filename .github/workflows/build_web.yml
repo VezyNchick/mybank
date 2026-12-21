@@ -15,10 +15,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install latest Flet
-        run: pip install --upgrade flet
-      - name: Build Web
-        run: echo "y" | flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url / -vv
+      - name: Install exact Flet 0.28.3
+        run: pip install "flet==0.28.3" "flet-cli==0.28.3" "flet-web==0.28.3"
+      - name: Build Web with compatible web package
+        run: |
+          mkdir -p /tmp/pub_override
+          flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url / || true
+          sed -i 's/"languageVersion": "3.13"/"languageVersion": "3.7"/g' build/flutter/.dart_tool/package_config.json || true
+          find ~/.pub-cache -path "*/web-1.1.*" -name "*.dart" -exec sed -i 's/@dart=3.13/@dart=3.7/g' {} + || true
+          cd build/flutter && ~/flutter/*/bin/flutter build web --release --base-href /
+          cp -r build/web/* ../web/
       - name: Upload Web Artifact
         uses: actions/upload-artifact@v4
         with:
