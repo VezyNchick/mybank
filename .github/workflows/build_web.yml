@@ -18,7 +18,7 @@ jobs:
       - name: Install latest Flet
         run: pip install --upgrade flet
       - name: Build Web
-        run: flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url /mybank/
+        run: yes | flet build web --project "TBank" --product "Т-Банк" --org "com.mybank.app" --base-url /mybank/
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
