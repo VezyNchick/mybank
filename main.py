@@ -197,4 +197,4 @@ def main(page: ft.Page):
     page.add(build_pin_screen(data, lambda: render_tab(0)))
     page.update()
 
-ft.run(target=main, assets_dir="assets") if hasattr(ft, "run") else ft.app(target=main, assets_dir="assets")
+ft.run(main, assets_dir="assets") if hasattr(ft, "run") else ft.app(target=main, assets_dir="assets")
