@@ -3,7 +3,7 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"assets/app/app.zip": "0e981f385fbd4315fe4327fd0fed061c",
+const RESOURCES = {"assets/app/app.zip": "ca6b40715efd098378457a3e8e3558cf",
 "assets/app/app.zip.hash": "5fc81ed2010856d9bbbb8d4dbe9a0131",
 "assets/AssetManifest.bin": "f7136e3fe706268e9b2cec3abaaddf09",
 "assets/AssetManifest.bin.json": "936cea32c243849d473efe902181a276",
